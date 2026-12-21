@@ -142,3 +142,6 @@ html[data-theme="dark"] .today-tag{color:#fff}
 .welcome h2{font-size:26px;margin:0 0 8px}
 .welcome p{color:var(--muted);line-height:1.5}
 @media (prefers-reduced-motion:reduce){.sheet-box{animation:none}}
+
+.version{position:fixed;right:10px;bottom:calc(6px + env(safe-area-inset-bottom));z-index:30;
+  font-size:11px;font-weight:600;color:var(--muted);opacity:.55;pointer-events:none}
