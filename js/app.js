@@ -114,7 +114,7 @@
   }
   function rateNum() { var r = parseNum(state.rate); return r > 0 ? r : 0; }
   function itemLabel(it) {
-    return it.kind === 'amount' ? it.name + ' ' + fmt(it.priceCents)
+    return it.kind === 'amount' ? it.name + (it.note ? ' (' + it.note + ')' : '') + ' ' + fmt(it.priceCents)
                                 : it.qty + ' × ' + it.name;
   }
 
@@ -468,21 +468,35 @@
         var amt = h('input', { type: 'number', inputmode: 'decimal', step: '0.01', min: '0',
           value: qtyById[p.id] != null ? String(qtyById[p.id]) : '', placeholder: '0.00' });
         inputs[p.id] = amt;
-        var totalIn = h('input', { type: 'number', inputmode: 'decimal', step: '0.01', min: '0', placeholder: 'Total' });
-        var peopleIn = h('input', { class: 'people', type: 'number', inputmode: 'numeric', step: '1', min: '1', placeholder: '2' });
-        function divide() {
-          var t = parseNum(totalIn.value), n = parseNum(peopleIn.value);
-          if (t > 0 && n >= 1) amt.value = String(Math.round((t / n) * 100) / 100);
+        var teamProds = state.products.filter(function (x) { return x.kind !== 'amount'; });
+        var sel = h('select', { class: 'team-sel', 'aria-label': 'Producto que corrieron en equipo' });
+        sel.append(h('option', { value: '' }, '¿Qué producto?'));
+        teamProds.forEach(function (tp) {
+          sel.append(h('option', { value: tp.id }, tp.name + ' · ' + fmt(tp.priceCents)));
+        });
+        var qtyIn = h('input', { type: 'number', inputmode: 'decimal', step: '0.5', min: '0', placeholder: '¿Cuántas?' });
+        var peopleIn = h('input', { class: 'people', type: 'number', inputmode: 'numeric', step: '1', min: '1', placeholder: '¿Entre?' });
+        function teamCalc() {
+          var tp = teamProds.find(function (x) { return x.id === sel.value; });
+          var q = parseNum(qtyIn.value), n = parseNum(peopleIn.value);
+          if (tp && q > 0 && n >= 1) {
+            amt.value = String(Math.round((tp.priceCents / 100) * q / n * 100) / 100);
+            amt.dataset.note = tp.name + ' ×' + q + ' ÷' + n;
+          } else amt.dataset.note = '';
         }
-        totalIn.addEventListener('input', divide);
-        peopleIn.addEventListener('input', divide);
-        box.append(h('div', { class: 'prod-row' },
+        sel.addEventListener('change', teamCalc);
+        qtyIn.addEventListener('input', teamCalc);
+        peopleIn.addEventListener('input', teamCalc);
+        amt.addEventListener('input', function () { amt.dataset.note = ''; });
+        box.append(h('div', { class: 'prod-row team-row' },
           h('div', { class: 'prod-info' },
             h('div', { class: 'n', text: p.name }),
-            h('div', { class: 'p', text: 'Escribe cuánto te tocó (USD)' })),
+            h('div', { class: 'p', text: teamProds.length
+              ? 'Producto × cuántas ÷ entre cuántos, o escribe cuánto te tocó (USD)'
+              : 'Escribe cuánto te tocó (USD). Agrega productos con ✎ para la operación en equipo.' })),
           h('div', { class: 'amount-box' },
             h('div', { class: 'amount-main' }, h('span', { text: '$' }), amt),
-            h('div', { class: 'divide-row' }, 'o divide:', totalIn, 'entre', peopleIn)
+            teamProds.length ? h('div', { class: 'team-op' }, sel, '×', qtyIn, '÷', peopleIn) : null
           )
         ));
         return;
@@ -526,7 +540,8 @@
           if (!(q > 0)) return;
           if (p.kind === 'amount')
             items.push({ productId: p.id, name: p.name, kind: 'amount',
-                         priceCents: Math.round(q * 100), qty: 1 });
+                         priceCents: Math.round(q * 100), qty: 1,
+                         note: inputs[p.id].dataset.note || '' });
           else
             items.push({ productId: p.id, name: p.name, priceCents: p.priceCents,
                          qty: Math.round(q * 100) / 100 });
