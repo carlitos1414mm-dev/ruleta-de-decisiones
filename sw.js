@@ -1,7 +1,7 @@
 /* Service worker: la app funciona 100% sin internet.
    Responde desde caché y actualiza en segundo plano.
    Al publicar una versión nueva, sube el número de CACHE. */
-const CACHE = 'ruleta-v1';
+const CACHE = 'ruleta-v2';
 const ASSETS = [
   './',
   'index.html',

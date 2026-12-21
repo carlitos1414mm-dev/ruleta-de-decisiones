@@ -612,6 +612,14 @@
   /* ---------- Inicio ---------- */
   load();
   render();
+  /* Al pasar a segundo plano, siempre regresa a la ruleta. */
+  function lockToWheel() {
+    if (view !== 'wheel') { closeSheet(); view = 'wheel'; render(); }
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') lockToWheel();
+  });
+  window.addEventListener('pagehide', lockToWheel);
   var resizeT = null;
   window.addEventListener('resize', function () {
     clearTimeout(resizeT); resizeT = setTimeout(drawWheel, 120);
