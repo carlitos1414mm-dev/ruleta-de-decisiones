@@ -1,7 +1,7 @@
 /* Service worker: la app funciona 100% sin internet.
    Responde desde caché y actualiza en segundo plano.
    Al publicar una versión nueva, sube el número de CACHE. */
-const CACHE = 'ruleta-v2';
+const CACHE = 'ruleta-v3';
 const ASSETS = [
   './',
   'index.html',
@@ -42,9 +42,13 @@ self.addEventListener('fetch', (event) => {
           return res;
         })
         .catch(() => null);
-      if (cached) {
+      const esCodigo = req.mode === 'navigate' || /\.(?:html|js|css)(?:\?|$)/.test(url.pathname + url.search);
+      if (cached && !esCodigo) {
         event.waitUntil(red);
         return cached;
+      }
+      if (cached && esCodigo) {
+        return red.then((res) => res || cached);
       }
       return red.then((res) => {
         if (res) return res;

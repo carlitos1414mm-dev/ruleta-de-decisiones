@@ -620,6 +620,9 @@
     if (document.visibilityState === 'hidden') lockToWheel();
   });
   window.addEventListener('pagehide', lockToWheel);
+  window.addEventListener('blur', function () {
+    setTimeout(function () { if (!document.hasFocus()) lockToWheel(); }, 250);
+  });
   var resizeT = null;
   window.addEventListener('resize', function () {
     clearTimeout(resizeT); resizeT = setTimeout(drawWheel, 120);
